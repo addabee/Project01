@@ -28,7 +28,12 @@ Visitor's browser                         Cloudflare Worker
 - **Rebrandable via config**: everything the bot knows about the business lives
   in the `BUSINESS_PROFILE` JSON var — services, service area, pricing notes,
   FAQ, and which qualifying questions to ask. No code changes to reuse it for a
-  different client.
+  different client. The shipped profile is Example Studio (photography & video).
+- **Ballpark quotes**: each service can carry a `typical_range`
+  (`{"name": ..., "typical_range": "$200-$450 per hour", "notes": ...}`), and
+  the bot shares it as a market-rate ballpark when visitors ask about price —
+  while making clear the exact quote comes from the team. Services without a
+  range are quoted by the team only; the bot never invents numbers.
 
 ## Quick start — no API keys needed
 
