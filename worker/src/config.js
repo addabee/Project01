@@ -1,4 +1,5 @@
 const DEFAULT_MODELS = {
+  workersai: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
   anthropic: 'claude-opus-5',
   openai: 'gpt-4o',
 };
@@ -16,9 +17,9 @@ const FALLBACK_PROFILE = {
 };
 
 export function loadConfig(env) {
-  const provider = (env.PROVIDER || 'anthropic').toLowerCase();
+  const provider = (env.PROVIDER || 'workersai').toLowerCase();
   if (!DEFAULT_MODELS[provider]) {
-    throw new Error(`Unknown PROVIDER "${provider}" - expected "anthropic" or "openai"`);
+    throw new Error(`Unknown PROVIDER "${provider}" - expected "workersai", "anthropic", or "openai"`);
   }
 
   let profile = FALLBACK_PROFILE;

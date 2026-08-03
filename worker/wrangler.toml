@@ -8,10 +8,18 @@ compatibility_date = "2026-06-01"
 [assets]
 directory = "./public"
 
+# Workers AI binding - powers the default provider with no external API key.
+# It bills to this Cloudflare account and has a free daily allowance.
+[ai]
+binding = "AI"
+
 [vars]
-# "anthropic" or "openai"
-PROVIDER = "anthropic"
-# Leave empty to use the provider default (anthropic: claude-opus-5, openai: gpt-4o)
+# "workersai" (default - no API key needed), "anthropic", or "openai"
+PROVIDER = "workersai"
+# Leave empty to use the provider default:
+#   workersai: @cf/meta/llama-3.3-70b-instruct-fp8-fast
+#   anthropic: claude-opus-5
+#   openai:    gpt-4o
 MODEL = ""
 # Reasoning effort for the Anthropic provider: low | medium | high
 ANTHROPIC_EFFORT = "low"
@@ -54,6 +62,7 @@ BUSINESS_PROFILE = """
 """
 
 # Secrets (set with `wrangler secret put NAME`, or in .dev.vars for local dev):
-#   ANTHROPIC_API_KEY  - required when PROVIDER=anthropic
-#   OPENAI_API_KEY     - required when PROVIDER=openai
+#   ANTHROPIC_API_KEY  - only when PROVIDER=anthropic
+#   OPENAI_API_KEY     - only when PROVIDER=openai
 #   RESEND_API_KEY     - optional; without it leads are logged instead of emailed
+# The default PROVIDER=workersai needs no secrets at all.

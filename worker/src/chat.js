@@ -2,8 +2,9 @@ import { buildSystemPrompt, SUBMIT_LEAD_TOOL } from './prompt.js';
 import { sendLeadEmail } from './email.js';
 import * as anthropic from './providers/anthropic.js';
 import * as openai from './providers/openai.js';
+import * as workersai from './providers/workersai.js';
 
-const PROVIDERS = { anthropic, openai };
+const PROVIDERS = { workersai, anthropic, openai };
 
 const MAX_MESSAGES = 40;
 const MAX_MESSAGE_CHARS = 2000;
