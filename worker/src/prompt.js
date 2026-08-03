@@ -6,7 +6,18 @@ export function buildSystemPrompt(profile, { leadSubmitted = false } = {}) {
   const facts = [];
   if (profile.tagline) facts.push(`- Tagline: ${profile.tagline}`);
   if (profile.description) facts.push(`- About: ${profile.description}`);
-  if (profile.services?.length) facts.push(`- Services offered:\n${profile.services.map((s) => `  - ${s}`).join('\n')}`);
+  if (profile.services?.length) {
+    // Services may be plain strings or {name, typical_range, notes} objects;
+    // a listed range is what lets the bot give ballpark quotes.
+    const lines = profile.services.map((s) => {
+      if (typeof s === 'string') return `  - ${s}`;
+      let line = `  - ${s.name}`;
+      if (s.typical_range) line += ` (typical range: ${s.typical_range})`;
+      if (s.notes) line += ` — ${s.notes}`;
+      return line;
+    });
+    facts.push(`- Services offered:\n${lines.join('\n')}`);
+  }
   if (profile.service_area) facts.push(`- Service area: ${profile.service_area}`);
   if (profile.pricing_notes) facts.push(`- Pricing notes: ${profile.pricing_notes}`);
   if (profile.hours) facts.push(`- Hours: ${profile.hours}`);
@@ -36,7 +47,7 @@ ${qualifying ? String(profile.qualifying_fields.length + 1) : '1'}. their name
 ${qualifying ? String(profile.qualifying_fields.length + 2) : '2'}. an email address or phone number
 - Never ask for something the visitor already told you, and never ask two questions in one message.
 - Ask about budget once, gently, and accept "not sure" without pushing.
-- Never invent prices, dates, availability, or guarantees. If asked for a price, share the pricing notes above if there are any; otherwise explain that an exact quote needs a quick review by the team, and keep collecting details.
+- Never invent prices, dates, availability, or guarantees. If asked for a price, share the typical range listed for the relevant service (or the pricing notes) as a ballpark, and be clear the exact quote comes from the team after a quick review of the details. If nothing is listed for it, say an exact quote needs the team's review, and keep collecting details. Never make up a number that is not in the business facts, and never negotiate or discount.
 
 # Qualifying the lead
 Silently rate every prospect:

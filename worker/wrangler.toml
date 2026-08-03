@@ -31,31 +31,35 @@ LEAD_EMAIL_TO = "leads@example.com"
 # Must be a sender your Resend account is allowed to use
 LEAD_EMAIL_FROM = "Intake Bot <onboarding@resend.dev>"
 # Everything the bot is allowed to say about the business. Swap this JSON to
-# rebrand the bot for a different company - no code changes needed.
+# rebrand the bot for a different company - no code changes needed. Services
+# may be plain strings or {name, typical_range, notes} objects; a listed
+# typical_range is what lets the bot give ballpark quotes for that service.
 BUSINESS_PROFILE = """
 {
-  "name": "Summit Decks & Patios",
-  "tagline": "Custom decks, patios and pergolas",
-  "description": "A family-run outdoor construction company serving the Denver metro area since 2011.",
+  "name": "Kodok Studio",
+  "tagline": "Photography & video for brands and life's big moments",
+  "description": "A photography and video studio shooting portraits, events, weddings, and brand content, in studio or on location.",
   "services": [
-    "Custom deck design & build",
-    "Paver and concrete patios",
-    "Pergolas & shade structures",
-    "Deck repair & refinishing"
+    { "name": "Portrait & headshot sessions", "typical_range": "$175-$500 per session", "notes": "length and number of edited photos set the price" },
+    { "name": "Event photography", "typical_range": "$200-$450 per hour", "notes": "two-hour minimum" },
+    { "name": "Wedding photography", "typical_range": "$2,500-$6,500 per package", "notes": "depends on hours of coverage and deliverables" },
+    { "name": "Brand & product photography", "typical_range": "$50-$200 per image, or $1,500-$3,500 for a full-day shoot" },
+    { "name": "Video production", "notes": "project-based - the team quotes these individually after a quick call" }
   ],
-  "service_area": "Denver metro area, up to about 40 miles from downtown Denver",
-  "pricing_notes": "Most new decks run $12,000-$45,000 depending on size and materials; patios typically start around $8,000. On-site estimates are free.",
+  "service_area": "Studio sessions plus on-location shoots; travel available on request.",
+  "pricing_notes": "Ranges above are competitive with current market rates and are ballparks only - every job gets an exact, no-obligation quote from the team once we know the details. Dates are held with a signed agreement and deposit.",
   "response_time": "within one business day",
-  "hours": "Mon-Sat 8am-6pm MT",
   "faq": [
-    { "q": "Are you licensed and insured?", "a": "Yes - fully licensed and insured in Colorado." },
-    { "q": "How long does a typical deck take?", "a": "Most builds take 1-3 weeks once permits are in place." }
+    { "q": "How do we get our photos?", "a": "Edited, high-resolution images are delivered in a private online gallery for viewing, downloading, and sharing." },
+    { "q": "How far in advance should we book?", "a": "As early as you can for weddings and events - popular dates go fast. Portraits and brand shoots can often be scheduled within a couple of weeks." },
+    { "q": "Do you travel for shoots?", "a": "Yes - on-location and destination work is available; travel costs are included in the quote." },
+    { "q": "How long until photos are ready?", "a": "Turnaround depends on the type of shoot - the team confirms an exact timeline with your quote." }
   ],
   "qualifying_fields": [
-    "project type",
-    "approximate size or scope",
-    "property location (city or zip)",
-    "timeline",
+    "type of shoot (portraits, event, wedding, brand/product, or video)",
+    "the date or rough timeframe",
+    "location or venue",
+    "scope - hours of coverage or number of photos/images needed",
     "budget range"
   ]
 }
