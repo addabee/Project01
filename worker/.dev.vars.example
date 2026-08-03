@@ -1,6 +1,10 @@
 # Copy to worker/.dev.vars for local development (`wrangler dev` picks it up).
 # Never commit .dev.vars.
+#
+# With the default PROVIDER=workersai no keys are required here at all -
+# though `wrangler dev` will ask you to log in to Cloudflare so it can run
+# Workers AI models remotely.
 
-ANTHROPIC_API_KEY=sk-ant-...
-# OPENAI_API_KEY=sk-...
-# RESEND_API_KEY=re_...
+# ANTHROPIC_API_KEY=sk-ant-...   # only if PROVIDER=anthropic
+# OPENAI_API_KEY=sk-...          # only if PROVIDER=openai
+# RESEND_API_KEY=re_...          # optional, for lead emails

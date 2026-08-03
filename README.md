@@ -14,8 +14,12 @@ Visitor's browser                         Cloudflare Worker
 
 - **One deploy serves everything**: the API, the embeddable `intake-widget.js`,
   and a demo page are all served by the same Worker.
-- **Provider-swappable**: `PROVIDER=anthropic` (default, `claude-opus-5`) or
-  `PROVIDER=openai` — one env var, identical behavior.
+- **No API key required by default**: the default provider is
+  [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/)
+  (Llama 3.3 70B), which runs on the same Cloudflare account you deploy to —
+  free daily allowance, then pay-as-you-go on your Cloudflare bill.
+- **Provider-swappable**: `PROVIDER=workersai` (default), `anthropic`
+  (`claude-opus-5`), or `openai` (`gpt-4o`) — one env var, identical behavior.
 - **Structured leads**: the model calls a `submit_lead` tool with name, contact
   info, project details, timeline, budget, and a hot/warm/cold rating with
   reasoning. The Worker validates contact info, emails a formatted summary via
@@ -26,25 +30,29 @@ Visitor's browser                         Cloudflare Worker
   FAQ, and which qualifying questions to ask. No code changes to reuse it for a
   different client.
 
-## Quick start (local)
+## Quick start — no API keys needed
 
 ```sh
 cd worker
-cp .dev.vars.example .dev.vars   # add your ANTHROPIC_API_KEY
-npx wrangler dev
+npx wrangler deploy      # logs you in to Cloudflare on first run
 ```
 
-Open http://localhost:8787/demo.html and click the chat bubble. Without a
-`RESEND_API_KEY`, submitted leads are logged to the wrangler console instead of
-emailed, so you can test the whole flow with just an Anthropic key.
+Open `https://intake-quote-bot.YOUR-SUBDOMAIN.workers.dev/demo.html` and click
+the chat bubble. That's the whole setup: the default provider is Workers AI,
+which authenticates through the deployment itself. Without a `RESEND_API_KEY`,
+submitted leads are logged (visible via `npx wrangler tail`) instead of
+emailed, so the full flow works with zero secrets.
 
-## Deploy
+For local iteration, `npx wrangler dev` serves the same thing at
+http://localhost:8787/demo.html (it still requires being logged in to
+Cloudflare, since Workers AI models run remotely).
+
+## Production checklist
 
 ```sh
 cd worker
-npx wrangler deploy
-npx wrangler secret put ANTHROPIC_API_KEY
-npx wrangler secret put RESEND_API_KEY      # optional but recommended
+npx wrangler secret put RESEND_API_KEY      # so leads are emailed
+npx wrangler secret put ANTHROPIC_API_KEY   # only if switching PROVIDER to anthropic
 ```
 
 Then edit `wrangler.toml`:
@@ -74,13 +82,19 @@ persistence across page navigations).
 
 ```toml
 # wrangler.toml
-PROVIDER = "openai"     # or "anthropic"
-MODEL = ""              # optional override; defaults: claude-opus-5 / gpt-4o
+PROVIDER = "workersai"  # or "anthropic" / "openai"
+MODEL = ""              # optional override; defaults:
+                        #   workersai: @cf/meta/llama-3.3-70b-instruct-fp8-fast
+                        #   anthropic: claude-opus-5
+                        #   openai:    gpt-4o
 ```
 
-Adapters live in `worker/src/providers/`. Both convert a small neutral message
-format (user / assistant / tool-result turns plus a neutral tool schema) to
-their native APIs, so adding another provider is one new ~80-line file.
+Adapters live in `worker/src/providers/`. Each converts a small neutral message
+format (user / assistant / tool-result turns plus a neutral tool schema) to its
+native API, so adding another provider is one new ~80-line file. Workers AI
+needs no key (it uses the Worker's `AI` binding); Anthropic and OpenAI need
+their respective `*_API_KEY` secret. Anthropic gives the highest answer
+quality; Workers AI is free-tier and keyless.
 
 ## Prompt design
 
