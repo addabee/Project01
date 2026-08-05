@@ -49,8 +49,12 @@ export function loadConfig(env) {
 
 export function corsHeaders(config, request) {
   const origin = request.headers.get('Origin') || '';
+  // No Origin header means a non-browser client (curl, health checks, server
+  // code). CORS can't restrict those anyway - the allow-list exists to stop
+  // OTHER websites embedding the widget in visitors' browsers.
+  if (!origin) return {};
   const allowed = config.allowedOrigins.includes('*')
-    ? origin || '*'
+    ? origin
     : config.allowedOrigins.includes(origin)
       ? origin
       : null;

@@ -24,8 +24,8 @@ MODEL = ""
 # Reasoning effort for the Anthropic provider: low | medium | high
 ANTHROPIC_EFFORT = "low"
 # Comma-separated list of origins allowed to call the API, or "*" for any.
-# Set this to your site's origin(s) in production, e.g. "https://example.com"
-ALLOWED_ORIGINS = "*"
+# The workers.dev origin keeps the built-in /demo.html page working.
+ALLOWED_ORIGINS = "https://kodokstudio.com,https://www.kodokstudio.com,https://intake-quote-bot.kodok.workers.dev"
 # Where lead summaries are emailed
 LEAD_EMAIL_TO = "leads@example.com"
 # Must be a sender your Resend account is allowed to use
