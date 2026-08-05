@@ -10,9 +10,10 @@
  *           data-position="right"></script>
  *
  * Optional attributes:
- *   data-endpoint  API origin. Defaults to the origin this script was loaded from.
- *   data-position  "right" (default) or "left".
- *   data-storage   "session" (default, survives page navigation) or "none".
+ *   data-endpoint    API origin. Defaults to the origin this script was loaded from.
+ *   data-position    "right" (default) or "left".
+ *   data-storage     "session" (default, survives page navigation) or "none".
+ *   data-disclaimer  Footer text always visible in the chat panel.
  *
  * No dependencies. Styles are isolated in a shadow root.
  */
@@ -38,6 +39,7 @@
     accent: script.dataset.accent || '#1f6f43',
     position: script.dataset.position === 'left' ? 'left' : 'right',
     storage: script.dataset.storage === 'none' ? null : 'session',
+    disclaimer: script.dataset.disclaimer || 'Automated AI assistant · prices shown are estimates, not final quotes',
   };
 
   const storageKey = 'aiq:' + cfg.endpoint;
@@ -160,7 +162,7 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
       </button>
     </div>
-    <div class="foot">AI assistant &middot; may make mistakes</div>
+    <div class="foot"></div>
   </div>
   <button type="button" class="launcher" aria-label="Open chat">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
@@ -171,6 +173,7 @@
   const $ = (sel) => root.querySelector(sel);
   $('.head .t').textContent = cfg.title;
   $('.head .s').textContent = cfg.subtitle;
+  $('.foot').textContent = cfg.disclaimer;
   const panel = $('.panel');
   const log = $('.log');
   const input = $('.inputrow textarea');
