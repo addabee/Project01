@@ -14,6 +14,9 @@ directory = "./public"
 binding = "AI"
 
 [vars]
+# Temporary: enables the /api/debug model-probe endpoint. Remove once the
+# Workers AI response issue is diagnosed.
+DEBUG = "true"
 # "workersai" (default - no API key needed), "anthropic", or "openai"
 PROVIDER = "workersai"
 # Leave empty to use the provider default:
