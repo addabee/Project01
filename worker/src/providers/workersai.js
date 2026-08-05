@@ -32,7 +32,7 @@ function toWorkersAIMessages(system, messages) {
 function normalizeToolCalls(raw) {
   return (raw || []).map((c, i) => {
     const name = c.function?.name || c.name;
-    let args = c.function?.arguments ?? c.arguments ?? {};
+    let args = c.function?.arguments ?? c.arguments ?? c.parameters ?? {};
     if (typeof args === 'string') {
       try {
         args = JSON.parse(args);
@@ -44,6 +44,25 @@ function normalizeToolCalls(raw) {
   });
 }
 
+// Responses differ by model generation: classic {response, tool_calls},
+// response nested as an object, or OpenAI-style {choices: [{message}]}.
+function parseResult(data) {
+  if (typeof data === 'string') return { text: data, rawCalls: [] };
+
+  const choice = data.choices?.[0]?.message;
+  if (choice) {
+    return { text: typeof choice.content === 'string' ? choice.content : '', rawCalls: choice.tool_calls };
+  }
+
+  let text = '';
+  if (typeof data.response === 'string') text = data.response;
+  else if (typeof data.response?.content === 'string') text = data.response.content;
+  else if (typeof data.result?.response === 'string') text = data.result.response;
+
+  const rawCalls = data.tool_calls ?? data.response?.tool_calls ?? data.result?.tool_calls;
+  return { text, rawCalls };
+}
+
 export async function complete({ system, messages, tools, config, env }) {
   if (!env.AI) {
     throw new Error('Workers AI binding "AI" is not configured - add [ai] binding = "AI" to wrangler.toml');
@@ -51,16 +70,22 @@ export async function complete({ system, messages, tools, config, env }) {
 
   const data = await env.AI.run(config.model, {
     messages: toWorkersAIMessages(system, messages),
-    tools: tools.map((t) => ({
-      type: 'function',
-      function: { name: t.name, description: t.description, parameters: t.input_schema },
-    })),
+    // Native Workers AI tool shape ({name, description, parameters}) - the
+    // documented format for AI.run function calling.
+    tools: tools.map((t) => ({ name: t.name, description: t.description, parameters: t.input_schema })),
     max_tokens: 1024,
   });
 
-  const toolCalls = normalizeToolCalls(data.tool_calls);
+  const { text, rawCalls } = parseResult(data);
+  const toolCalls = normalizeToolCalls(rawCalls);
+
+  if (!text.trim() && !toolCalls.length) {
+    // Surface the real shape in `wrangler tail` so this is debuggable in prod.
+    console.warn('[intake-bot] workersai returned no text or tool calls; raw:', JSON.stringify(data)?.slice(0, 800));
+  }
+
   return {
-    text: (data.response || '').trim(),
+    text: text.trim(),
     toolCalls,
     stopReason: toolCalls.length ? 'tool_use' : 'stop',
   };
