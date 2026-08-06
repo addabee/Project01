@@ -1,5 +1,5 @@
 import { buildSystemPrompt, SUBMIT_LEAD_TOOL } from './prompt.js';
-import { sendLeadEmail } from './email.js';
+import { sendLeadEmail, looksLikeEmail, looksLikePhone } from './email.js';
 import * as anthropic from './providers/anthropic.js';
 import * as openai from './providers/openai.js';
 import * as workersai from './providers/workersai.js';
@@ -21,8 +21,8 @@ function validateBody(body) {
     return 'Conversation is too long';
   }
   for (const m of body.messages) {
-    if ((m.role !== 'user' && m.role !== 'assistant') || typeof m.text !== 'string') {
-      return 'Each message needs a role of "user"/"assistant" and a string "text"';
+    if ((m.role !== 'user' && m.role !== 'assistant') || typeof m.text !== 'string' || !m.text.trim()) {
+      return 'Each message needs a role of "user"/"assistant" and a non-empty string "text"';
     }
     if (m.text.length > MAX_MESSAGE_CHARS) {
       return `Messages are limited to ${MAX_MESSAGE_CHARS} characters`;
@@ -32,14 +32,6 @@ function validateBody(body) {
     return 'The last message must be from the user';
   }
   return null;
-}
-
-function looksLikeEmail(s) {
-  return typeof s === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim());
-}
-
-function looksLikePhone(s) {
-  return typeof s === 'string' && (s.match(/\d/g) || []).length >= 7;
 }
 
 async function handleSubmitLead(input, transcript, config, env, state) {
@@ -89,6 +81,9 @@ export async function handleChat(body, config, env) {
 
   const provider = PROVIDERS[config.provider];
   const state = { leadSubmitted: Boolean(body.leadSubmitted) };
+  // Which page the widget was embedded on - set server-side on the lead so the
+  // model can't spoof it via submit_lead arguments.
+  const page = typeof body.page === 'string' ? body.page.slice(0, 500) : '';
   const system = buildSystemPrompt(config.profile, { leadSubmitted: state.leadSubmitted });
 
   // Transcript for the lead email: the plain text turns the visitor saw.
@@ -117,7 +112,8 @@ export async function handleChat(body, config, env) {
     for (const call of res.toolCalls) {
       let result;
       if (call.name === 'submit_lead') {
-        result = await handleSubmitLead(call.input || {}, transcript, config, env, state);
+        const input = { ...(call.input || {}), ...(page ? { page } : {}) };
+        result = await handleSubmitLead(input, transcript, config, env, state);
       } else {
         result = { content: `Unknown tool "${call.name}"`, isError: true };
       }
@@ -132,8 +128,13 @@ export async function handleChat(body, config, env) {
     reply = res.text; // keep the best text so far in case rounds run out
   }
 
+  // If the tool rounds ran out with no visitor-facing text but the lead DID go
+  // through, confirm it rather than showing the "can't help with that" fallback.
+  const fallback = state.leadSubmitted
+    ? `Your request is on its way to the team - they'll reply ${config.profile.response_time || 'soon'}.`
+    : FALLBACK_REPLY;
   return {
     status: 200,
-    payload: { reply: reply || FALLBACK_REPLY, leadSubmitted: state.leadSubmitted },
+    payload: { reply: reply || fallback, leadSubmitted: state.leadSubmitted },
   };
 }

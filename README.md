@@ -128,9 +128,13 @@ The system prompt is rendered from `BUSINESS_PROFILE` in
 ```json
 {
   "messages": [{ "role": "user", "text": "How much is a 300 sq ft deck?" }],
-  "leadSubmitted": false
+  "leadSubmitted": false,
+  "page": "https://example.com/services"
 }
 ```
+
+`page` is optional — the widget sends the URL it's embedded on, and it appears
+in the lead email as "Submitted from".
 
 → `{ "reply": "...", "leadSubmitted": false }`
 

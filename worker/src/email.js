@@ -3,6 +3,14 @@
 
 const RESEND_URL = 'https://api.resend.com/emails';
 
+export function looksLikeEmail(s) {
+  return typeof s === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim());
+}
+
+export function looksLikePhone(s) {
+  return typeof s === 'string' && (s.match(/\d/g) || []).length >= 7;
+}
+
 const FIELD_LABELS = [
   ['name', 'Name'],
   ['email', 'Email'],
@@ -16,6 +24,7 @@ const FIELD_LABELS = [
   ['rating', 'Rating'],
   ['rating_reason', 'Why this rating'],
   ['followup', 'Suggested follow-up'],
+  ['page', 'Submitted from'],
 ];
 
 function escapeHtml(s) {
@@ -27,7 +36,8 @@ function escapeHtml(s) {
 }
 
 export function formatLeadEmail(lead, transcript, profile) {
-  const subject = `New lead: ${lead.name} - ${lead.service} [${lead.rating}]`;
+  // Header values must be single-line; lead fields are model output.
+  const subject = `New lead: ${lead.name} - ${lead.service} [${lead.rating}]`.replace(/[\r\n]+/g, ' ');
 
   const rows = FIELD_LABELS.filter(([key]) => lead[key]).map(
     ([key, label]) =>
@@ -65,9 +75,16 @@ export function formatLeadEmail(lead, transcript, profile) {
 export async function sendLeadEmail(lead, transcript, config, env) {
   const { subject, html, text } = formatLeadEmail(lead, transcript, config.profile);
 
-  if (!env.RESEND_API_KEY || !config.email.to) {
+  if (!env.RESEND_API_KEY) {
+    // Dev fallback (documented): no key means this deploy can't email at all,
+    // so log the lead in full to `wrangler tail` instead of losing it.
     console.log('[intake-bot] email not configured; lead follows:', JSON.stringify(lead));
     return { delivered: false };
+  }
+  if (!config.email.to) {
+    // A key with no recipient is a production misconfiguration, not dev mode -
+    // fail without putting the visitor's details in server logs.
+    throw new Error('LEAD_EMAIL_TO is not configured');
   }
 
   const payload = {
@@ -77,7 +94,9 @@ export async function sendLeadEmail(lead, transcript, config, env) {
     html,
     text,
   };
-  if (lead.email) payload.reply_to = lead.email;
+  // Only a well-formed address may become Reply-To: Resend rejects the whole
+  // send over a bad one, which would lose a lead that has a valid phone.
+  if (looksLikeEmail(lead.email)) payload.reply_to = lead.email.trim();
 
   const res = await fetch(RESEND_URL, {
     method: 'POST',

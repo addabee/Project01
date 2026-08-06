@@ -159,7 +159,7 @@
     </div>
     <div class="log" role="log" aria-live="polite"></div>
     <div class="inputrow">
-      <textarea rows="1" placeholder="Type a message…" aria-label="Your message"></textarea>
+      <textarea rows="1" maxlength="2000" placeholder="Type a message…" aria-label="Your message"></textarea>
       <button type="button" class="send" aria-label="Send message">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
       </button>
@@ -239,6 +239,10 @@
   }
 
   // ---------- networking ----------
+  // The API rejects conversations over 40 messages; send only the most recent
+  // turns (with headroom) so long chats keep working instead of dead-ending.
+  const MAX_SENT_MESSAGES = 36;
+
   async function requestReply() {
     busy = true;
     sendBtn.disabled = true;
@@ -247,7 +251,7 @@
       const res = await fetch(cfg.endpoint + '/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages, leadSubmitted, page: location.href }),
+        body: JSON.stringify({ messages: messages.slice(-MAX_SENT_MESSAGES), leadSubmitted, page: location.href }),
       });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
