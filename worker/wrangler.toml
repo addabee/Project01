@@ -25,7 +25,7 @@ MODEL = ""
 ANTHROPIC_EFFORT = "low"
 # Comma-separated list of origins allowed to call the API, or "*" for any.
 # The workers.dev origin keeps the built-in /demo.html page working.
-ALLOWED_ORIGINS = "https://example.org,https://www.example.org,https://intake-quote-bot.your-subdomain.workers.dev"
+ALLOWED_ORIGINS = "https://example.com,https://www.example.com,https://intake-quote-bot.your-subdomain.workers.dev"
 # Where lead summaries are emailed
 LEAD_EMAIL_TO = "leads@example.com"
 # Must be a sender your Resend account is allowed to use
