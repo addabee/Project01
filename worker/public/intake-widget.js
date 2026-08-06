@@ -13,7 +13,8 @@
  *   data-endpoint    API origin. Defaults to the origin this script was loaded from.
  *   data-position    "right" (default) or "left".
  *   data-storage     "session" (default, survives page navigation) or "none".
- *   data-disclaimer  Footer text always visible in the chat panel.
+ *   data-disclaimer    Footer text always visible in the chat panel.
+ *   data-privacy-url   If set, adds a "Privacy" link after the footer text.
  *
  * No dependencies. Styles are isolated in a shadow root.
  */
@@ -40,6 +41,7 @@
     position: script.dataset.position === 'left' ? 'left' : 'right',
     storage: script.dataset.storage === 'none' ? null : 'session',
     disclaimer: script.dataset.disclaimer || 'Automated AI assistant · prices shown are estimates, not final quotes',
+    privacyUrl: script.dataset.privacyUrl || '',
   };
 
   const storageKey = 'aiq:' + cfg.endpoint;
@@ -174,6 +176,17 @@
   $('.head .t').textContent = cfg.title;
   $('.head .s').textContent = cfg.subtitle;
   $('.foot').textContent = cfg.disclaimer;
+  if (cfg.privacyUrl) {
+    const foot = $('.foot');
+    foot.append(' · ');
+    const a = document.createElement('a');
+    a.href = cfg.privacyUrl;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = 'Privacy';
+    a.style.color = 'inherit';
+    foot.appendChild(a);
+  }
   const panel = $('.panel');
   const log = $('.log');
   const input = $('.inputrow textarea');

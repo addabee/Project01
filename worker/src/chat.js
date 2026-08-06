@@ -62,7 +62,18 @@ async function handleSubmitLead(input, transcript, config, env, state) {
     };
   }
 
-  await sendLeadEmail(input, transcript, config, env);
+  try {
+    await sendLeadEmail(input, transcript, config, env);
+  } catch (err) {
+    // Log the failure but never the lead itself - no visitor names, emails,
+    // or phone numbers in server logs.
+    console.error('[intake-bot] lead email delivery failed:', err.message);
+    return {
+      content:
+        'Delivery to the team failed. Apologize briefly, ask the visitor to try again in a few minutes or contact the business directly, and do not claim the request was sent.',
+      isError: true,
+    };
+  }
   state.leadSubmitted = true;
   return {
     content: 'Lead submitted successfully. Confirm to the visitor that the team has their request and will reply soon.',
