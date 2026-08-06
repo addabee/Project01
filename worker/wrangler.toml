@@ -28,8 +28,9 @@ ANTHROPIC_EFFORT = "low"
 ALLOWED_ORIGINS = "https://example.com,https://www.example.com,https://intake-quote-bot.your-subdomain.workers.dev"
 # Where lead summaries are emailed
 LEAD_EMAIL_TO = "leads@example.com"
-# Must be a sender your Resend account is allowed to use
-LEAD_EMAIL_FROM = "Intake Bot <onboarding@resend.dev>"
+# Must be a sender your Resend account is allowed to use. Requires the
+# example.com domain to be verified in Resend before deploying.
+LEAD_EMAIL_FROM = "Example Studio Bot <bot@example.com>"
 # Everything the bot is allowed to say about the business. Swap this JSON to
 # rebrand the bot for a different company - no code changes needed. Services
 # may be plain strings or {name, typical_range, notes} objects; a listed
