@@ -213,10 +213,10 @@
     return el;
   }
 
-  function addError(onRetry) {
+  function addError(onRetry, text) {
     const el = document.createElement('div');
     el.className = 'msg err';
-    el.append('Something went wrong. ');
+    el.append((text || 'Something went wrong.') + ' ');
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.textContent = 'Try again';
@@ -253,6 +253,11 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages: messages.slice(-MAX_SENT_MESSAGES), leadSubmitted, page: location.href }),
       });
+      if (res.status === 429) {
+        typing.remove();
+        addError(requestReply, 'Too many messages too quickly — wait a minute, then');
+        return;
+      }
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       typing.remove();

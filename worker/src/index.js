@@ -36,6 +36,15 @@ export default {
       if (request.method !== 'POST') {
         return json({ error: 'Use POST' }, 405, cors);
       }
+      // Guarded so the Worker still runs if the binding is removed; the
+      // binding itself fails open on internal errors, per Cloudflare docs.
+      if (env.CHAT_RATE_LIMIT) {
+        const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+        const { success } = await env.CHAT_RATE_LIMIT.limit({ key: ip });
+        if (!success) {
+          return json({ error: 'Too many messages - please wait a minute and try again.' }, 429, cors);
+        }
+      }
       let body;
       try {
         body = await request.json();

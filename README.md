@@ -145,10 +145,13 @@ entirely within one request. `GET /api/health` reports the active provider.
 
 ## Notes & limits
 
-- **Abuse**: input caps plus `ALLOWED_ORIGINS` are the built-in protections. For
-  public high-traffic sites, add a
-  [Cloudflare WAF rate-limiting rule](https://developers.cloudflare.com/waf/rate-limiting-rules/)
-  on `/api/chat` and/or Turnstile.
+- **Abuse**: three built-in protections — input caps, `ALLOWED_ORIGINS`, and a
+  per-IP [rate-limiting binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
+  on `/api/chat` (15 requests/minute, configurable in `wrangler.toml`; the
+  widget shows a "wait a minute" notice on 429). The limit is enforced inside
+  the Worker, so it also covers the `workers.dev` origin, which zone-level WAF
+  rules cannot reach. For public high-traffic sites, consider adding
+  [Turnstile](https://developers.cloudflare.com/turnstile/) on top.
 - **Duplicate submissions**: the widget passes `leadSubmitted` back so the
   prompt and tool handler both prevent re-submitting the same conversation.
 - **Anthropic specifics**: uses adaptive thinking with `effort: low` for

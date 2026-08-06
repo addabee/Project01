@@ -13,6 +13,18 @@ directory = "./public"
 [ai]
 binding = "AI"
 
+# Per-IP rate limit on /api/chat, enforced inside the Worker. Zone WAF rules
+# can't cover the workers.dev origin the widget talks to, so this is the layer
+# that actually protects against scripted abuse of the LLM endpoint. 15
+# requests/minute is roomy for a human (one request per message) and stops
+# runaway scripts. namespace_id is an arbitrary per-limiter number, unique
+# within this Worker.
+[[unsafe.bindings]]
+name = "CHAT_RATE_LIMIT"
+type = "ratelimit"
+namespace_id = "1001"
+simple = { limit = 15, period = 60 }
+
 [vars]
 # "workersai" (default - no API key needed), "anthropic", or "openai"
 PROVIDER = "workersai"
