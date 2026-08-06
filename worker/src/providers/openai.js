@@ -34,7 +34,8 @@ export async function complete({ system, messages, tools, config, env }) {
 
   const body = {
     model: config.model,
-    max_tokens: 1024,
+    // max_tokens is deprecated and rejected by newer OpenAI models
+    max_completion_tokens: 1024,
     messages: toOpenAIMessages(system, messages),
     tools: tools.map((t) => ({
       type: 'function',
