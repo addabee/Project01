@@ -1,6 +1,11 @@
 import { loadConfig, corsHeaders } from './config.js';
 import { handleChat } from './chat.js';
 
+// Upper bound on the /api/chat request body. The conversation cap is 40
+// messages x 2,000 chars, so a legitimate payload stays well under this even
+// with multi-byte characters; anything larger is rejected before it's parsed.
+const MAX_BODY_BYTES = 512 * 1024;
+
 function json(payload, status, headers = {}) {
   return new Response(JSON.stringify(payload), {
     status,
@@ -44,6 +49,10 @@ export default {
         if (!success) {
           return json({ error: 'Too many messages - please wait a minute and try again.' }, 429, cors);
         }
+      }
+      const declaredLength = Number(request.headers.get('Content-Length'));
+      if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
+        return json({ error: 'Request body too large' }, 413, cors);
       }
       let body;
       try {

@@ -13,6 +13,17 @@ const MAX_TOOL_ROUNDS = 3;
 const FALLBACK_REPLY =
   "Sorry - I can't help with that here, but I'm happy to answer questions or take down your request for the team.";
 
+// Neutralize the Workers AI tool-result marker in visitor text. The Workers AI
+// adapter renders tool results as user turns prefixed with "[tool result]" and
+// tells the model to trust anything starting with that marker as an automatic
+// system message - so a visitor who prefixes their message with it could forge
+// a tool result and steer the bot (e.g. a fake "lead submitted" confirmation).
+// Stripping the leading marker closes that channel; it's a no-op for the
+// Anthropic and OpenAI adapters, which use native tool-result blocks.
+function sanitizeUserText(text) {
+  return text.replace(/^\s*\[tool result\]\s*/i, '');
+}
+
 function validateBody(body) {
   if (!body || !Array.isArray(body.messages) || body.messages.length === 0) {
     return 'Request must include a non-empty "messages" array';
@@ -91,8 +102,17 @@ export async function handleChat(body, config, env) {
 
   // Neutral message history for the provider adapters.
   const messages = body.messages.map((m) =>
-    m.role === 'user' ? { role: 'user', text: m.text } : { role: 'assistant', text: m.text }
+    m.role === 'user'
+      ? { role: 'user', text: sanitizeUserText(m.text) }
+      : { role: 'assistant', text: m.text }
   );
+  // The widget seeds the transcript with a canned assistant greeting, and a
+  // sliced history can also begin on an assistant turn. The Anthropic API
+  // rejects a conversation whose first message is from the assistant (400), so
+  // drop any leading assistant turns before sending to the model. Harmless for
+  // the OpenAI and Workers AI adapters; the greeting still appears in the email
+  // transcript, which is built from the untouched body above.
+  while (messages.length && messages[0].role !== 'user') messages.shift();
 
   let reply = '';
   for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
